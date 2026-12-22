@@ -1,0 +1,40 @@
+# Cấu hình chung cho toàn bộ pipeline. Không hard-code tham số trong code.
+
+paths:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  models_dir: models
+  reports_dir: reports
+  experiment_log: experiments/experiment_log.csv
+
+data:
+  transaction_file: train_transaction.csv
+  identity_file: train_identity.csv
+  target: isFraud
+  time_col: TransactionDT
+  id_col: TransactionID
+
+split:
+  # Chia theo thời gian (đơn vị: ngày tính từ mốc TransactionDT)
+  # ~4 tháng đầu train, tháng 5 validation, tháng 6 test
+  train_end_day: 120
+  valid_end_day: 150
+
+seeds: [42, 43, 44, 45, 46]
+
+models:
+  - logistic_regression
+  - random_forest
+  - lightgbm
+
+imbalance:
+  - class_weight
+  - undersampling
+  - smote
+
+evaluation:
+  alert_budgets: [0.01, 0.02, 0.05]   # tỷ lệ giao dịch được duyệt tay mỗi ngày
+  review_cost: 5.0                    # chi phí duyệt một cảnh báo (c)
+  review_cost_sensitivity: [1, 2, 5, 10, 20]
+  tuning_trials: 50
