@@ -1,0 +1,29 @@
+# Xử lý dữ liệu & lưu Parquet
+numpy>=1.24.0
+pandas>=2.0.0
+pyarrow>=14.0.0
+
+# Mô hình & đánh giá
+scipy>=1.10.0
+scikit-learn>=1.3.0        # LR, RF, metrics (PR-AUC), calibration, preprocessing
+lightgbm>=4.0
+xgboost>=2.0               # GPU: device="cuda"
+# MLP (Keras). Windows gốc chỉ chạy CPU; muốn dùng GPU phải chạy qua WSL2.
+# Kiểm tra TensorFlow đã có wheel cho phiên bản Python đang dùng (khuyến nghị Python 3.11–3.12).
+tensorflow>=2.16
+imbalanced-learn>=0.12     # SMOTE, undersampling
+optuna>=3.5                # tinh chỉnh (tuning_trials trong config)
+
+# Trực quan hoá & giải thích
+matplotlib>=3.7.0
+seaborn>=0.12.0
+shap>=0.46
+ipykernel>=6.0.0
+
+# Test
+pytest>=7.4.0
+
+# Tiện ích
+tqdm>=4.65.0
+joblib>=1.3.0
+pyyaml>=6.0

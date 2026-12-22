@@ -2,7 +2,7 @@
 
 Nov 29, 2026 · @Lam Vu
 
-**Benchmark Logistic Regression / Random Forest / LightGBM trên giao dịch thẻ trực tuyến.** Xây dựng baseline phát hiện gian lận có thể tái lập, đánh giá theo chi phí và ngân sách duyệt tay thay vì theo độ chính xác.
+**Benchmark Logistic Regression / Random Forest / LightGBM / XGBoost / MLP trên giao dịch thẻ trực tuyến.** Xây dựng baseline phát hiện gian lận có thể tái lập, đánh giá theo chi phí và ngân sách duyệt tay thay vì theo độ chính xác.
 
 | Hạng mục | Nội dung |
 | --- | --- |
@@ -10,7 +10,7 @@ Nov 29, 2026 · @Lam Vu
 | Dữ liệu | [IEEE-CIS Fraud Detection](https://www.kaggle.com/competitions/ieee-fraud-detection/) (Vesta, Kaggle): 590.540 giao dịch thương mại điện tử, 20.663 giao dịch gian lận (khoảng 3,5%), có nhãn `isFraud` |
 | Thời lượng | 6 tuần (0,5 tuần đầu dành cho setup môi trường và tải dữ liệu) |
 | Nhân sự | 01 người (tự review theo checklist ở mục 6) hoặc 02 thực tập sinh (chia việc theo mục 7) |
-| Phần cứng | Máy cá nhân, GPU RTX 3060 Ti (đủ cho LightGBM/XGBoost; RF và LR chạy CPU) |
+| Phần cứng | Máy cá nhân, GPU RTX 3060 Ti (LightGBM/XGBoost dùng GPU, XGBoost qua `device="cuda"`; RF và LR chạy CPU; MLP TensorFlow chạy CPU trên Windows gốc, muốn dùng GPU phải qua WSL2) |
 | Sản phẩm bàn giao | Repository chạy lại được bằng một lệnh, bảng benchmark, báo cáo kỹ thuật, README dạng case study và video demo 10–15 phút cho portfolio |
 
 ## 1. Mục tiêu
@@ -25,7 +25,7 @@ Trả lời một câu hỏi nghiệp vụ: **nếu đội duyệt tay chỉ ki�
 
 - **Chuẩn hóa dữ liệu:** ghép hai bảng `train_transaction` và `train_identity`, viết từ điển dữ liệu cho từng nhóm trường, ghi lại mọi quyết định xử lý giá trị thiếu.
 - **Thiết kế đặc trưng hành vi:** tự xây tối thiểu 20 đặc trưng (tốc độ giao dịch, độ lệch số tiền so với lịch sử của thẻ, thiết bị/email lần đầu xuất hiện…), tất cả chỉ dùng giao dịch xảy ra trước thời điểm đang xét.
-- **Benchmark ba mô hình:** Logistic Regression, Random Forest và LightGBM trên cùng dữ liệu, cùng đặc trưng, cùng cách chia tập.
+- **Benchmark năm mô hình:** Logistic Regression, Random Forest, LightGBM, XGBoost và MLP (mạng nơ-ron nhiều lớp, TensorFlow/Keras) trên cùng dữ liệu, cùng đặc trưng, cùng cách chia tập.
 - **Xử lý mất cân bằng:** so sánh trọng số lớp (class weight), giảm mẫu lớp đa số (undersampling) và SMOTE, chỉ áp dụng trên tập huấn luyện.
 - **Định lượng theo nghiệp vụ:** PR-AUC, Recall tại ngân sách cảnh báo, tỷ lệ tiền gian lận bắt được và chi phí kỳ vọng.
 - **Hiệu chỉnh và giải thích:** hiệu chỉnh xác suất (calibration) để điểm số đọc được như xác suất thật; dùng SHAP để giải thích từng cảnh báo.
@@ -45,7 +45,7 @@ Phạm vi được thu hẹp có chủ đích để một người làm xong tro
 | Thành phần | Lựa chọn cố định |
 | --- | --- |
 | Nguồn dữ liệu | Chỉ `train_transaction.csv` và `train_identity.csv` của IEEE-CIS. Không dùng file test của Kaggle vì nó không có nhãn. |
-| Thuật toán | Đúng ba mô hình: `LogisticRegression`, `RandomForestClassifier` (scikit-learn) và LightGBM. |
+| Thuật toán | Đúng năm mô hình: `LogisticRegression`, `RandomForestClassifier` (scikit-learn), LightGBM, XGBoost và một MLP đơn giản (TensorFlow/Keras). scikit-learn vẫn dùng cho tiền xử lý, chỉ số và hiệu chỉnh xác suất. |
 | Chế độ xử lý | Theo lô (batch) trên dữ liệu tĩnh. Không chấm điểm thời gian thực. |
 | Sản phẩm đầu ra | Script/notebook có cấu trúc, file kết quả CSV, biểu đồ, báo cáo. Giao diện demo là phần mở rộng. |
 
@@ -55,7 +55,7 @@ Vì sao không dùng bộ [Credit Card Fraud của ULB](https://www.kaggle.com/d
 
 - Chấm điểm thời gian thực, học trực tuyến (online learning), đóng gói API.
 - Phát hiện đường dây gian lận bằng đồ thị (fraud ring, graph neural network).
-- Deep learning và ensemble nhiều mô hình để leo bảng xếp hạng.
+- Kiến trúc deep learning phức tạp (TabNet, transformer cho dữ liệu bảng) và ensemble nhiều mô hình để leo bảng xếp hạng. MLP đơn giản nằm trong phạm vi.
 - Cố đoán ý nghĩa các trường đã ẩn danh (`V1`–`V339`, `C`, `D`, `M`) ngoài những gì ban tổ chức công bố.
 - So sánh điểm với leaderboard Kaggle (cách chia tập khác, không so được).
 
@@ -70,16 +70,16 @@ Vì sao không dùng bộ [Credit Card Fraud của ULB](https://www.kaggle.com/d
 
 ## 3. Kế hoạch theo tuần
 
-Tổng thời lượng 6 tuần. Tuần 2 (đặc trưng) và tuần 4 (ngưỡng theo chi phí) là hai tuần quyết định chất lượng dự án; nếu trễ, cắt bớt phần mở rộng ở tuần 6 chứ không cắt hai tuần này.
+Tổng thời lượng 6 tuần. Tuần 2 (đặc trưng) và tuần 4 (ngưỡng theo chi phí) là hai tuần quyết định chất lượng dự án; nếu trễ, cắt bớt phần mở rộng ở tuần 6 chứ không cắt hai tuần này. Benchmark năm mô hình làm tuần 3–4 nặng hơn bản ba mô hình; nếu trễ, áp dụng đúng nguyên tắc trên.
 
 | Tuần | Giai đoạn | Nội dung công việc | Đầu ra kiểm chứng được |
 | --- | --- | --- | --- |
-| 0,5 | Setup | Tạo môi trường (ghim phiên bản thư viện), tải dữ liệu từ Kaggle, dựng khung repository, file cấu hình và file nhật ký thí nghiệm. | Repository chạy được lệnh nạp dữ liệu; README mục cài đặt. |
+| 0,5 | Setup | Tạo môi trường (ghim phiên bản thư viện, gồm cả TensorFlow và XGBoost; kiểm tra cài được trên máy mỗi người), tải dữ liệu từ Kaggle, dựng khung repository, file cấu hình và file nhật ký thí nghiệm. | Repository chạy được lệnh nạp dữ liệu; README mục cài đặt. |
 | 1 | Hiểu dữ liệu (EDA) | Tỷ lệ gian lận theo ngày, theo `ProductCD`, theo khoảng tiền, theo email domain và loại thiết bị. Tỷ lệ thiếu của từng nhóm cột. Phân bố có trôi theo thời gian không. Thử dựng khóa `uid` và kiểm tra nó có hợp lý không. | Notebook EDA có biểu đồ; từ điển dữ liệu; danh sách quyết định làm sạch kèm lý do; ghi chú kiểm tra `uid`. |
 | 2 | Kỹ thuật đặc trưng | Xây ≥20 đặc trưng theo 5 nhóm: số tiền (log, phần lẻ, độ lệch so với trung bình của thẻ), tốc độ (số giao dịch và tổng tiền của `uid` trong 1 giờ/24 giờ/7 ngày trước), mới lạ (email, thiết bị, địa chỉ lần đầu đi với thẻ này), thời gian (giờ tương đối, khoảng cách tới giao dịch trước), tần suất (frequency encoding `card1`, email domain). Mọi đặc trưng chỉ nhìn về quá khứ. | Module đặc trưng có unit test, gồm một test chống rò rỉ; file Parquet; bảng mô tả từng đặc trưng kèm công thức. |
-| 3 | Cài đặt mô hình | Khung benchmark chung (một giao diện `fit` / `predict_proba` cho cả ba mô hình). Chia tập theo thời gian: train / validation / test. Cài LR (kèm chuẩn hóa và mã hóa biến phân loại), RF, LightGBM. Chạy lần đầu với tham số mặc định và ba mốc tham chiếu. | Khung chạy đầu–cuối; bảng kết quả đầu tiên; nhật ký thí nghiệm. |
-| 4 | Đánh giá & tinh chỉnh | So sánh ba cách xử lý mất cân bằng. Tinh chỉnh vừa phải trên tập validation (tối đa 50 lượt thử mỗi mô hình). Hiệu chỉnh xác suất. Chọn ngưỡng theo chi phí và theo ngân sách cảnh báo. Lặp lại 5 seed. | Bảng benchmark đầy đủ 3 mô hình × ≥3 cấu hình × 5 seed; đường PR; đường chi phí theo ngưỡng; biểu đồ hiệu chỉnh. |
-| 5 | Phân tích lỗi & củng cố | SHAP toàn cục và cho 20 ca cụ thể. Review gian lận bị bỏ lọt có số tiền lớn nhất và cảnh báo sai điểm cao nhất. Hiệu năng theo phân khúc. Ablation theo nhóm đặc trưng và ablation bỏ `uid`. Kiểm tra tái lập trên môi trường mới. | Bảng phân tích theo phân khúc; báo cáo review; kết quả ablation; xác nhận chạy lại được. |
+| 3 | Cài đặt mô hình | Khung benchmark chung (một giao diện `fit` / `predict_proba` cho cả năm mô hình). Chia tập theo thời gian: train / validation / test. Cài LR (kèm chuẩn hóa và mã hóa biến phân loại), RF, LightGBM, XGBoost và MLP (dùng chung pipeline chuẩn hóa/mã hóa với LR, biến phân loại nhiều giá trị dùng embedding; bọc mô hình Keras vào giao diện chung). Chạy lần đầu với tham số mặc định và ba mốc tham chiếu. | Khung chạy đầu–cuối; bảng kết quả đầu tiên; nhật ký thí nghiệm. |
+| 4 | Đánh giá & tinh chỉnh | So sánh ba cách xử lý mất cân bằng (áp dụng cho cả MLP). Tinh chỉnh vừa phải trên tập validation (tối đa 50 lượt thử mỗi mô hình; MLP dùng early stopping theo PR-AUC validation để giới hạn thời gian). Hiệu chỉnh xác suất. Chọn ngưỡng theo chi phí và theo ngân sách cảnh báo. Lặp lại 5 seed. | Bảng benchmark đầy đủ 5 mô hình × ≥3 cấu hình × 5 seed; đường PR; đường chi phí theo ngưỡng; biểu đồ hiệu chỉnh. |
+| 5 | Phân tích lỗi & củng cố | SHAP toàn cục và cho 20 ca cụ thể (TreeExplainer cho RF/LightGBM/XGBoost; GradientExplainer hoặc KernelExplainer trên mẫu nhỏ cho MLP). Review gian lận bị bỏ lọt có số tiền lớn nhất và cảnh báo sai điểm cao nhất. Hiệu năng theo phân khúc. Ablation theo nhóm đặc trưng và ablation bỏ `uid`. Kiểm tra tái lập trên môi trường mới. | Bảng phân tích theo phân khúc; báo cáo review; kết quả ablation; xác nhận chạy lại được. |
 | 6 | Báo cáo & portfolio | Hoàn thiện báo cáo kỹ thuật, README dạng case study một trang, quay video demo. Viết dòng mô tả dự án cho CV. | Báo cáo ≥10 trang; README; video 10–15 phút; repository công khai. |
 
 Sơ đồ dưới đây cho thấy các bước nối với nhau thế nào.
@@ -93,7 +93,7 @@ Sơ đồ dưới đây cho thấy các bước nối với nhau thế nào.
 + Train · \~4 tháng đầu
 + Validation · tháng 5
 + Test · tháng 6
-+ Huấn luyện · LR · Random Forest · LightGBM · + 3 mốc tham chiếu · Tuần 3
++ Huấn luyện · LR · Random Forest · LightGBM · XGBoost · MLP · + 3 mốc tham chiếu · Tuần 3
 + Tinh chỉnh · chọn ngưỡng theo chi phí · Tuần 4
 + Đánh giá cuối · mở đúng một lần · Tuần 5
 + Báo cáo, portfolio · Tuần 6
@@ -118,12 +118,12 @@ Dự án coi là xong khi đạt đủ 10 tiêu chí bắt buộc. Mỗi tiêu c
 
 | TT | Hạng mục | Điều kiện đạt |
 | --- | --- | --- |
-| 1 | Tính tái lập | Người khác chạy toàn bộ pipeline trên máy sạch bằng một lệnh theo README, chỉ số sai lệch không quá 1% so với báo cáo. Seed cố định ở mọi bước ngẫu nhiên. |
+| 1 | Tính tái lập | Người khác chạy toàn bộ pipeline trên máy sạch bằng một lệnh theo README, chỉ số sai lệch không quá 1% so với báo cáo. Seed cố định ở mọi bước ngẫu nhiên; với MLP dùng `tf.keras.utils.set_random_seed` và `tf.config.experimental.enable_op_determinism()`. |
 | 2 | Pipeline dữ liệu | Từ CSV gốc đến ma trận đặc trưng chạy tự động, có ghi log. Mọi quyết định làm sạch được ghi lại kèm lý do. |
 | 3 | Bộ đặc trưng | Tối thiểu 20 đặc trưng tự xây, mỗi cái có tên, công thức, kiểu dữ liệu và ý nghĩa. Có test chứng minh đặc trưng tại thời điểm t chỉ dùng giao dịch trước t. |
-| 4 | Bảng benchmark | Đủ 3 mô hình × ≥3 cấu hình, chạy 5 seed, báo cáo trung bình kèm độ lệch chuẩn cho mọi chỉ số. |
+| 4 | Bảng benchmark | Đủ 5 mô hình × ≥3 cấu hình, chạy 5 seed, báo cáo trung bình kèm độ lệch chuẩn cho mọi chỉ số. |
 | 5 | Bộ chỉ số | Đủ các chỉ số ở mục 5.4, gồm PR-AUC, Recall tại ngân sách, tỷ lệ tiền gian lận bắt được, chi phí kỳ vọng và thời gian chạy. |
-| 6 | So sánh với mốc tham chiếu | Ba mô hình được đặt cạnh ba mốc: chấm điểm ngẫu nhiên, một luật đơn giản và LR chỉ dùng trường gốc. |
+| 6 | So sánh với mốc tham chiếu | Năm mô hình được đặt cạnh ba mốc: chấm điểm ngẫu nhiên, một luật đơn giản và LR chỉ dùng trường gốc. |
 | 7 | Phân tích lỗi | Review tối thiểu 50 cảnh báo sai và 50 gian lận bị bỏ lọt, có bảng phân loại. Có phân tích hiệu năng theo phân khúc. |
 | 8 | Báo cáo kỹ thuật | Tối thiểu 10 trang: dữ liệu, phương pháp, kết quả, phân tích, hạn chế, khuyến nghị. Người ngoài đọc hiểu và làm lại được. |
 | 9 | Chất lượng mã nguồn | Cấu trúc thư mục rõ ràng, không hard-code đường dẫn, tham số nằm trong file cấu hình, đã tự review theo checklist ở mục 6. |
@@ -132,7 +132,7 @@ Dự án coi là xong khi đạt đủ 10 tiêu chí bắt buộc. Mỗi tiêu c
 ### 4.2. Tiêu chí mở rộng (không bắt buộc)
 
 - Ứng dụng Streamlit nhỏ: nhập một giao dịch, xem điểm rủi ro và lý do (SHAP).
-- Thêm mô hình thứ tư (CatBoost hoặc XGBoost) để mở rộng phổ so sánh.
+- Thêm CatBoost để mở rộng phổ so sánh nhóm gradient boosting.
 - Đánh giá độ trôi: huấn luyện trên tháng 1–2, kiểm thử lần lượt trên các tháng sau để xem hiệu năng giảm nhanh cỡ nào.
 - So sánh mô hình có giám sát với Isolation Forest để nối với kinh nghiệm UEBA trước đó.
 
@@ -222,6 +222,8 @@ Làm một mình thì không có "người đối trọng" như đề tài hai n
 6. Nhãn của bộ dữ liệu có vấn đề gì, và nó ảnh hưởng cách đọc kết quả ra sao?
 7. Giải thích một cảnh báo cụ thể cho một người không biết ML.
 8. Nếu đưa lên production, bạn sẽ theo dõi gì để biết mô hình đang xuống cấp?
+9. Vì sao MLP thường thua gradient boosting trên dữ liệu bảng? Kết quả của bạn có khớp không?
+10. LightGBM và XGBoost khác nhau ở đâu, có đáng giữ cả hai trong benchmark không?
 
 ### 6.4. Mẫu dòng mô tả trên CV
 
@@ -250,6 +252,8 @@ Nếu làm hai người, công việc được chia theo hạng mục bàn giao,
 | Mô hình | Khung benchmark, chia tập theo thời gian, Logistic Regression | Làm chung | Người ngoài chạy lại |
 | Mô hình | Random Forest; mốc ngẫu nhiên và luật đơn giản | TTS A | TTS B |
 | Mô hình | LightGBM; mốc LR trên trường gốc | TTS B | TTS A |
+| Mô hình | XGBoost | TTS A | TTS B |
+| Mô hình | MLP (TensorFlow/Keras) | Làm chung | Người ngoài chạy lại |
 | Đánh giá | Xử lý mất cân bằng (class weight, undersampling, SMOTE) | TTS A | TTS B |
 | Đánh giá | Bộ chỉ số, hàm chi phí, chọn ngưỡng, hiệu chỉnh xác suất | TTS B | TTS A |
 | Phân tích | SHAP và phân tích theo phân khúc | TTS A | TTS B |
@@ -264,7 +268,7 @@ Nếu làm hai người, công việc được chia theo hạng mục bàn giao,
 | 0,5 | Dựng khung repo, file cấu hình, file nhật ký thí nghiệm | Tải dữ liệu Kaggle, viết script nạp dữ liệu | Mỗi người cài được môi trường trên máy mình |
 | 1 | EDA bảng transaction: tỷ lệ gian lận theo ngày, `ProductCD`, khoảng tiền, email domain; kiểm tra trôi theo thời gian | EDA bảng identity: thiết bị, tỷ lệ thiếu; pipeline ghép hai bảng; dựng và kiểm tra `uid` | Thống nhất danh sách quyết định làm sạch |
 | 2 | Nhóm đặc trưng số tiền và tần suất | Nhóm đặc trưng tốc độ, mới lạ, thời gian | Review chéo unit test chống rò rỉ |
-| 3 | Random Forest; mốc ngẫu nhiên và luật đơn giản | LightGBM; mốc LR trên trường gốc | Khung benchmark, chia tập theo thời gian, LR (làm cặp) |
-| 4 | Xử lý mất cân bằng; tinh chỉnh Random Forest | Bộ chỉ số, hàm chi phí, chọn ngưỡng, hiệu chỉnh xác suất; tinh chỉnh LightGBM | Chạy 5 seed cho toàn bộ benchmark |
+| 3 | Random Forest; XGBoost; mốc ngẫu nhiên và luật đơn giản | LightGBM; mốc LR trên trường gốc | Khung benchmark, chia tập theo thời gian, LR, MLP (làm cặp) |
+| 4 | Xử lý mất cân bằng; tinh chỉnh Random Forest và XGBoost | Bộ chỉ số, hàm chi phí, chọn ngưỡng, hiệu chỉnh xác suất; tinh chỉnh LightGBM | Tinh chỉnh MLP; chạy 5 seed cho toàn bộ benchmark |
 | 5 | SHAP và phân tích theo phân khúc | Ablation và kiểm tra tái lập trên máy sạch | Review độc lập 50 cảnh báo sai + 50 gian lận bị lọt, rồi đối chiếu |
 | 6 | Ghép báo cáo kỹ thuật; README case study | Dọn repo; quay video demo | Viết phần mình chủ trì; tập demo trước nghiệm thu |

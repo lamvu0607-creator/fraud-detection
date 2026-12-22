@@ -27,6 +27,18 @@ models:
   - logistic_regression
   - random_forest
   - lightgbm
+  - xgboost
+  - mlp
+
+# Tham số mặc định cho MLP (TensorFlow/Keras). Early stopping theo PR-AUC trên validation.
+mlp:
+  hidden_units: [256, 128]
+  dropout: 0.3
+  batch_size: 2048
+  epochs: 50
+  early_stopping_patience: 5
+  early_stopping_metric: val_pr_auc
+  learning_rate: 0.001
 
 imbalance:
   - class_weight

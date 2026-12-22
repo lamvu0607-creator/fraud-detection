@@ -1,6 +1,6 @@
 # Fraud Detection Benchmark
 
-**Benchmark Logistic Regression / Random Forest / LightGBM trên giao dịch thẻ trực tuyến (IEEE-CIS).**
+**Benchmark Logistic Regression / Random Forest / LightGBM / XGBoost / MLP (TensorFlow) trên giao dịch thẻ trực tuyến (IEEE-CIS).**
 Một baseline phát hiện gian lận có thể tái lập, đánh giá theo **chi phí** và **ngân sách duyệt tay**, không theo accuracy.
 
 > **Câu hỏi nghiệp vụ:** nếu đội duyệt tay chỉ kiểm tra được 1–2% giao dịch mỗi ngày, mô hình nào bắt được nhiều tiền gian lận nhất, và để lọt bao nhiêu?
@@ -19,6 +19,8 @@ Một baseline phát hiện gian lận có thể tái lập, đánh giá theo **
 | Logistic Regression | – | – | – | – | – |
 | Random Forest | – | – | – | – | – |
 | LightGBM | – | – | – | – | – |
+| XGBoost | – | – | – | – | – |
+| MLP (Keras) | – | – | – | – | – |
 
 Tất cả chỉ số báo cáo dạng trung bình ± độ lệch chuẩn qua 5 seed.
 
@@ -91,7 +93,7 @@ fraud-detection/
 ├── src/fraud_detection/  # Mã nguồn chính
 │   ├── data/             # Nạp, ghép, làm sạch, tạo khóa uid, chia tập
 │   ├── features/         # 5 nhóm đặc trưng: số tiền, tốc độ, mới lạ, thời gian, tần suất
-│   ├── models/           # Giao diện chung fit / predict_proba, LR, RF, LightGBM, mốc tham chiếu
+│   ├── models/           # Giao diện chung fit / predict_proba, LR, RF, LightGBM, XGBoost, MLP (Keras), mốc tham chiếu
 │   └── evaluation/       # Chỉ số, hàm chi phí, chọn ngưỡng, calibration
 └── tests/                # Unit test, gồm test chống rò rỉ thời gian
 ```
@@ -105,8 +107,8 @@ fraud-detection/
 | 0,5 | Setup | Môi trường, tải dữ liệu, khung repo |
 | 1 | EDA | Notebook EDA, từ điển dữ liệu, kiểm tra `uid` |
 | 2 | Kỹ thuật đặc trưng | ≥20 đặc trưng, unit test chống rò rỉ, file Parquet |
-| 3 | Cài đặt mô hình | Khung benchmark đầu–cuối, bảng kết quả đầu tiên |
-| 4 | Đánh giá & tinh chỉnh | Benchmark 3 mô hình × ≥3 cấu hình × 5 seed, chọn ngưỡng theo chi phí |
+| 3 | Cài đặt mô hình | Khung benchmark đầu–cuối (5 mô hình), bảng kết quả đầu tiên |
+| 4 | Đánh giá & tinh chỉnh | Benchmark 5 mô hình × ≥3 cấu hình × 5 seed, chọn ngưỡng theo chi phí |
 | 5 | Phân tích lỗi | SHAP, phân khúc, ablation, kiểm tra tái lập |
 | 6 | Báo cáo & portfolio | Báo cáo kỹ thuật, README case study, video demo |
 
